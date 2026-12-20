@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tones — Play Any Frequency | No 13th Floor</title>
+<meta name="description" content="Play any frequency, pure tones and binaural beats, with plain explanations of what each one is meant to do and what the evidence actually says.">
+<style>
+:root{--bg:#0b0e1a;--card:#141a2e;--card2:#1a2138;--ink:#eef1ff;--mu:#a7b0d0;--line:#2a3352;--ac:#7c6cff;--ac2:#37d0c4;--warn:#ffd479}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#232c52,var(--bg));color:var(--ink);line-height:1.55}
+header{max-width:1080px;margin:0 auto;padding:36px 20px 8px}
+header .k{color:var(--ac2);font-weight:700;letter-spacing:.14em;font-size:13px;text-transform:uppercase}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:8px 0}
+header p{color:var(--mu);max-width:760px;font-size:18px}
+main{max-width:1080px;margin:0 auto;padding:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0}
+.big{font-size:clamp(44px,10vw,76px);font-weight:800;line-height:1;text-align:center}
+.big small{font-size:22px;color:var(--mu);font-weight:600}
+.note{text-align:center;color:var(--mu);margin:6px 0 16px;min-height:26px}
+canvas{width:100%;height:110px;display:block;background:#0a0d18;border:1px solid var(--line);border-radius:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.row label{color:var(--mu);font-weight:650}
+input[type=range]{flex:1 1 220px;accent-color:var(--ac);height:36px}
+input[type=number],select{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+input[type=number]{width:130px}
+button{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:46px}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#play{background:var(--ac);border-color:var(--ac);color:#fff;font-size:19px;padding:14px 34px}
+#play.playing{background:#c0392b;border-color:#c0392b}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+h2{font-size:28px;margin:34px 0 6px}
+.sub{color:var(--mu);max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;width:100%;font-weight:400}
+.card:hover{border-color:var(--ac)}
+.card .hz{font-size:30px;font-weight:800}
+.card .name{font-weight:750;font-size:17px;margin:2px 0 8px}
+.card p{color:var(--mu);margin:8px 0;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--ac2)}
+.tag.trad{color:var(--warn)}
+.ev{font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+footer{max-width:1080px;margin:0 auto;padding:10px 20px 44px;color:var(--mu)}
+a{color:var(--ac2)}
+.warn{background:#2a2110;border:1px solid #6b5518;border-radius:14px;padding:14px 18px;color:#ffe9b0}
+@media(max-width:560px){.grid{grid-template-columns:1fr}input[type=number]{width:110px}}
+</style>
+</head>
+<body>
+<header>
+<div class="k">No 13th Floor · Sound</div>
+<h1>Play any frequency.</h1>
+<p>One player for pure tones and binaural beats. Type any frequency, or tap a preset below. Every preset says what it is meant to do, and separates the traditional claim from what evidence actually supports.</p>
+</header>
+<main>
+<section class="panel" aria-label="Tone player">
+<div class="seg" role="tablist" aria-label="Mode">
+<button id="mTone" class="on">Pure tone</button>
+<button id="mBin">Binaural beat 🎧</button>
+</div>
+<div class="big"><span id="hzOut">528</span> <small>Hz</small></div>
+<div class="note" id="noteOut"></div>
+<canvas id="scope" width="960" height="220"></canvas>
+<div class="row">
+<label for="freq">Frequency</label>
+<input type="range" id="freq" min="0" max="1000" value="500" aria-label="Frequency slider">
+<input type="number" id="freqNum" min="1" max="20000" step="0.01" value="528" aria-label="Frequency in hertz">
+<span>Hz</span>
+</div>
+<div class="row" id="binRow" hidden>
+<label for="beat">Beat</label>
+<input type="range" id="beat" min="0.5" max="50" step="0.1" value="10" aria-label="Beat frequency">
+<input type="number" id="beatNum" min="0.5" max="50" step="0.1" value="10" aria-label="Beat in hertz">
+<span>Hz difference</span>
+<span id="bandOut" class="tag"></span>
+</div>
+<div class="row">
+<label for="wave">Wave</label>
+<select id="wave"><option value="sine">Sine, pure</option><option value="triangle">Triangle, soft</option><option value="square">Square, hollow</option><option value="sawtooth">Sawtooth, bright</option></select>
+<label for="vol">Volume</label>
+<input type="range" id="vol" min="0" max="100" value="35" aria-label="Volume">
+<button id="play">▶ Play</button>
+</div>
+<p class="sub" id="earOut">Pure tone plays the same sound in both ears. Speakers are fine.</p>
+</section>
+
+<div class="warn"><strong>Listen safe.</strong> Start quiet. High frequencies and square or sawtooth waves get harsh fast. Stop if anything feels uncomfortable. This page is a listening tool, not medical treatment.</div>
+
+<h2>The nine solfeggio frequencies</h2>
+<p class="sub">A modern sound-healing tradition. The names borrow from medieval chant, but these exact numbers are a 20th-century assignment, not an ancient scale. Tap any card to hear it. Claims below are the traditional ones, labeled as such.</p>
+<div class="grid" id="solf"></div>
+
+<h2>Key tones people ask about</h2>
+<div class="grid" id="key"></div>
+
+<h2>Binaural beats, by brainwave band</h2>
+<p class="sub">Play one tone in the left ear and a slightly different tone in the right. Your brainstem perceives the difference as a third, phantom beat. Headphones are required. Studies find small, inconsistent effects on anxiety, attention, and sleep, so treat these as a listening practice, not a treatment. Tap a card to load it in the player at a 200 Hz carrier.</p>
+<div class="grid" id="bands"></div>
+
+<h2>What frequency actually is</h2>
+<p class="sub">Frequency is vibrations per second, measured in Hertz. Double a frequency and you go up exactly one octave, same note name. Halve it, one octave down. Human hearing runs roughly 20 to 20,000 Hz, less at the top as we age. Below about 20 Hz you feel vibration more than hear pitch, which is why beats like 7.83 Hz are played as a difference between two audible tones, never as a tone itself.</p>
+<p class="sub">Want the full installation, waveforms, chakra piano, cymatics, and every way sound maps to color and geometry? That lives at <a href="https://sound.no13thfloor.org/">sound.no13thfloor.org</a>.</p>
+</main>
+<footer>No 13th Floor · tones.no13thfloor.org · Traditional claims are labeled. Nothing here diagnoses, treats, or cures anything.</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+let ctx=null,oscL=null,oscR=null,gain=null,analyser=null,playing=false,mode='tone';
+const FMIN=20,FMAX=4000;
+const sliderToHz=v=>FMIN*Math.pow(FMAX/FMIN,v/1000);
+const hzToSlider=hz=>Math.round(1000*Math.log(hz/FMIN)/Math.log(FMAX/FMIN));
+function fmt(hz){return hz<100?hz.toFixed(2).replace(/0+$/,'').replace(/\.$/,''):hz<1000?(Math.round(hz*10)/10).toString():Math.round(hz).toString()}
+const NOTES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function noteName(hz){if(hz<16)return 'Below pitch, felt as vibration';const m=69+12*Math.log2(hz/440),r=Math.round(m),cents=Math.round((m-r)*100);return NOTES[((r%12)+12)%12]+(Math.floor(r/12)-1)+(cents===0?' exactly':' '+(cents>0?'+':'')+cents+' cents')}
+function bandName(b){return b<4?'Delta':b<8?'Theta':b<13?'Alpha':b<30?'Beta':'Gamma'}
+function state(){return{hz:parseFloat($('#freqNum').value)||528,beat:parseFloat($('#beatNum').value)||10}}
+function refresh(){
+  const{hz,beat}=state();
+  $('#hzOut').textContent=fmt(hz);
+  $('#noteOut').textContent=mode==='tone'?noteName(hz):'Left ear '+fmt(hz)+' Hz · Right ear '+fmt(hz+beat)+' Hz · perceived beat '+fmt(beat)+' Hz';
+  $('#bandOut').textContent=bandName(beat)+' band';
+  if(playing&&oscL){const t=ctx.currentTime;oscL.frequency.setTargetAtTime(hz,t,.03);oscR.frequency.setTargetAtTime(mode==='bin'?hz+beat:hz,t,.03);oscL.type=oscR.type=$('#wave').value;gain.gain.setTargetAtTime(($('#vol').value/100)*0.22,t,.03)}
+}
+function setHz(hz){hz=Math.max(1,Math.min(20000,hz));$('#freqNum').value=Math.round(hz*100)/100;$('#freq').value=hzToSlider(Math.max(FMIN,Math.min(FMAX,hz)));refresh()}
+function setBeat(b){b=Math.max(.5,Math.min(50,b));$('#beatNum').value=b;$('#beat').value=b;refresh()}
+function setMode(m){mode=m;$('#mTone').classList.toggle('on',m==='tone');$('#mBin').classList.toggle('on',m==='bin');$('#binRow').hidden=m!=='bin';$('#earOut').textContent=m==='bin'?'Binaural mode needs headphones. Left and right ears get different tones.':'Pure tone plays the same sound in both ears. Speakers are fine.';refresh()}
+async function toggle(){
+  if(playing){stop();return}
+  ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+  await ctx.resume();
+  const{hz,beat}=state();
+  gain=ctx.createGain();gain.gain.value=0;
+  analyser=ctx.createAnalyser();analyser.fftSize=2048;
+  const merge=ctx.createChannelMerger(2);
+  oscL=ctx.createOscillator();oscR=ctx.createOscillator();
+  oscL.type=oscR.type=$('#wave').value;
+  oscL.frequency.value=hz;oscR.frequency.value=mode==='bin'?hz+beat:hz;
+  const gL=ctx.createGain(),gR=ctx.createGain();gL.gain.value=gR.gain.value=.5;
+  oscL.connect(gL).connect(merge,0,0);oscR.connect(gR).connect(merge,0,1);
+  merge.connect(gain).connect(analyser).connect(ctx.destination);
+  oscL.start();oscR.start();
+  gain.gain.setTargetAtTime(($('#vol').value/100)*0.22,ctx.currentTime,.08);
+  playing=true;$('#play').textContent='■ Stop';$('#play').classList.add('playing');draw();
+}
+function stop(){if(!playing)return;const t=ctx.currentTime;gain.gain.setTargetAtTime(0,t,.05);const a=oscL,b=oscR;setTimeout(()=>{try{a.stop();b.stop()}catch(e){}},180);playing=false;oscL=oscR=null;$('#play').textContent='▶ Play';$('#play').classList.remove('playing')}
+function draw(){
+  const c=$('#scope'),g=c.getContext('2d'),W=c.width,H=c.height;
+  const step=()=>{g.clearRect(0,0,W,H);g.strokeStyle='#2a3352';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+    if(playing&&analyser){const d=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(d);g.strokeStyle='#37d0c4';g.lineWidth=3;g.beginPath();for(let i=0;i<W;i++){const v=d[Math.floor(i/W*d.length)]/255,y=v*H;i?g.lineTo(i,y):g.moveTo(i,y)}g.stroke();requestAnimationFrame(step)}
+    else{const{hz}=state(),cycles=Math.max(1,Math.min(24,hz/60));g.strokeStyle='#7c6cff';g.lineWidth=3;g.beginPath();for(let i=0;i<W;i++){const y=H/2+Math.sin(i/W*Math.PI*2*cycles)*H*.32;i?g.lineTo(i,y):g.moveTo(i,y)}g.stroke()}};
+  step();
+}
+$('#freq').oninput=e=>setHz(sliderToHz(+e.target.value));
+$('#freqNum').oninput=e=>{const v=parseFloat(e.target.value);if(v>0)setHz(v)};
+$('#beat').oninput=e=>setBeat(+e.target.value);
+$('#beatNum').oninput=e=>{const v=parseFloat(e.target.value);if(v>0)setBeat(v)};
+$('#wave').onchange=refresh;$('#vol').oninput=refresh;
+$('#play').onclick=toggle;
+$('#mTone').onclick=()=>setMode('tone');
+$('#mBin').onclick=()=>setMode('bin');
+
+const SOLF=[
+[174,'Foundation','The lowest of the nine. Meant to ground the body and ease physical tension; practitioners reach for it first in a session.','Traditional claim. Low tones are genuinely felt in the body, which is real physics. No clinical evidence ties 174 Hz specifically to pain relief.'],
+[285,'Restoration','Meant to support tissue repair and recovery, often played after injury or hard training in sound-healing practice.','Traditional claim. No study shows 285 Hz speeds healing. Rest and quiet listening do help recovery; the exact number is unproven.'],
+[396,'Liberation','Ut in the tradition. Meant to release fear and guilt and clear the root, the survival-and-safety center.','Traditional claim. Slow, low, steady tone can settle breathing and arousal. Nothing specific to 396 Hz has been demonstrated.'],
+[417,'Change','Re. Meant to undo stuck patterns and make change easier, clearing negativity in the sacral center.','Traditional claim. Music reliably shifts mood and motivation. That 417 Hz does it better than neighboring tones is unproven.'],
+[528,'Transformation','Mi, the famous one. Called the love frequency, meant to repair DNA and restore balance at the heart.','The DNA-repair claim has no robust evidence behind it. It is a pleasant, bright tone near C5, and expectation plus focused listening are real effects on their own.'],
+[639,'Connection','Fa. Meant to harmonize relationships, communication, and the heart center.','Traditional claim. Shared listening does bond people. No evidence singles out 639 Hz for relationships.'],
+[741,'Expression','Sol. Meant to cleanse, solve problems, and free self-expression at the throat.','Traditional claim. Humming and vocalizing at any comfortable pitch can calm the nervous system through slow exhale. The exact frequency is unproven.'],
+[852,'Intuition','La. Meant to awaken intuition and return to spiritual order, third-eye territory.','Traditional claim. Quiet, sustained tone supports meditation for many people. No measurement ties 852 Hz to intuition.'],
+[963,'Oneness','The highest of the nine. Meant to connect to source, crown center, pure awareness.','Traditional claim. High pure tones feel bright and alerting, which is real perception. Crown activation by 963 Hz is belief, not measurement.']];
+const KEY=[
+[128,'Body fork','Weighted tuning forks at 128 Hz are pressed to the body in practice. Deep, physical, easy to feel in the chest and bones.','Forks and vibration are real and measurable. Claims beyond relaxation and body awareness are traditional.'],
+[136.1,'The Om tone','Earth\u2019s orbital period transposed up octaves, per Hans Cousto\u2019s Cosmic Octave. Widely used for meditation, near C♯.','The octave math is exact. That it carries Earth\u2019s energy into the body is a contemplative frame, not a measured effect.'],
+[432,'A at 432','Concert A tuned about 1.8% flat of standard. Many listeners call it warmer and easier.','The difference is audible and real. No robust evidence favors 432 medically over 440. Preference is a fine reason.'],
+[440,'A at 440','The modern concert standard, A4. Every piano, orchestra, and tuner you own agrees on this one.','Standardized in the 20th century for practical reasons. Neutral reference tone, useful for comparing against 432.'],
+[261.63,'Middle C','C4, root note in the common chakra mapping, red, grounding, seed sound LAM.','A real, central pitch. The chakra and color pairing is the widely taught modern mapping, a framework rather than a physical identity.'],
+[7.83,'Schumann resonance','Earth and ionosphere cavity resonance, near the theta-alpha border. Played as a binaural beat, since 7.83 Hz itself is below hearing. Tap loads binaural mode.','The resonance is real geophysics. Health claims built on it go well past the evidence.','bin']];
+const BANDS=[
+[2,'Delta','Deep sleep and restoration. The slowest brainwave band, dominant in dreamless sleep. People use delta beats at bedtime.'],
+[6,'Theta','Drowsy, meditative, dreamlike. The border between waking and sleep, linked to imagery and memory.'],
+[10,'Alpha','Calm, relaxed focus. Eyes closed, breathing slow. The most studied band for binaural relaxation.'],
+[18,'Beta','Alert, active thinking. Ordinary waking concentration, problem solving, conversation.'],
+[40,'Gamma','Fast binding of perception, attention, and memory. The most researched beat frequency in labs, mostly with light and sound pulses.']];
+function card(hz,name,desc,ev,bin){
+  const b=document.createElement('button');b.className='card';
+  b.innerHTML='<span class="tag '+(bin?'':'trad')+'">'+(bin?'Binaural':'Tap to play')+'</span><div class="hz">'+fmt(hz)+' Hz</div><div class="name">'+name+'</div><p>'+desc+'</p>'+(ev?'<p class="ev"><strong>Evidence:</strong> '+ev+'</p>':'');
+  b.onclick=async()=>{if(bin){setMode('bin');setHz(200);setBeat(hz)}else{setMode('tone');setHz(hz)}window.scrollTo({top:0,behavior:'smooth'});if(!playing)await toggle();else refresh()};
+  return b;
+}
+SOLF.forEach(s=>$('#solf').append(card(s[0],s[1],s[2],s[3])));
+KEY.forEach(s=>$('#key').append(card(s[0],s[1],s[2],s[3],s[4]==='bin')));
+BANDS.forEach(s=>$('#bands').append(card(s[0],s[1]+' beat',s[2],'Beat effects in studies are small and inconsistent. Headphones on, volume low, notice what changes for you.',true)));
+setHz(528);draw();
+</script>
+</body>
+</html>
